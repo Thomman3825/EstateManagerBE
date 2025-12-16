@@ -10,6 +10,7 @@ const expenseRoutes = require('./src/routes/expenseRoutes'); // (You would creat
 // const reportRoutes = require('./src/routes/reportRoutes');   // (You would create this similarly)
 const estateRoutes = require("./src/routes/estateRoutes");
 const saleRoute = require('./src/routes/saleRoutes');
+const authRoutes = require('./src/routes/authRoutes')
 const app = express();
 
 // Middleware
@@ -22,6 +23,7 @@ mongoose.connect(process.env.MONGO_URI)
   .catch(err => console.error('DB Error:', err));
 
 // Routes Middleware
+app.use('/api/auth', authRoutes);
 app.use('/api/workers', workerRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/estates', estateRoutes);

@@ -1,30 +1,32 @@
-// src/controllers/estateController.js
 const estateService = require('../services/estateService');
 
 exports.createEstate = async (req, res) => {
     try {
-        const newEstate = await estateService.createEstate(req.body);
-        res.status(201).json(newEstate);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
+        // req.user.id comes from the Auth Middleware
+        const estate = await estateService.createEstate(req.body, req.user.id);
+        res.status(201).json(estate);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
 };
 
-exports.getAllEstates = async (req, res) => {
+exports.getMyEstates = async (req, res) => {
     try {
-        const estates = await estateService.getAllEstates();
+        console.log("User id in getmyestaes",req.user.id)
+        const estates = await estateService.getEstatesWithStats(req.user.id);
+        console.log("Estaet res",estates)
         res.json(estates);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
 };
 
 exports.getEstateById = async (req, res) => {
     try {
-        const estate = await estateService.getEstateById(req.params.id);
-        if (!estate) return res.status(404).json({ error: 'Estate not found' });
+        const estate = await estateService.getEstateById(req.params.id, req.user.id);
         res.json(estate);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
+    } catch (err) {
+        const status = err.message.includes('not found') ? 404 : 500;
+        res.status(status).json({ error: err.message });
     }
 };
