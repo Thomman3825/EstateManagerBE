@@ -37,7 +37,11 @@ exports.processWorkerPayment = async ({ workerId, daysWorked, deductionAmount, d
         amount: netPayable,
         description: `Wages: ${worker.name}`,
         weekNumber: getWeekNumber(payDate),
-        month: getMonthName(payDate)
+        month: getMonthName(payDate),
+        type: 'WAGE',
+        workerId: worker._id,
+        daysWorked,
+        deductionAmount
     });
 
     await newExpense.save();
@@ -52,5 +56,29 @@ exports.getWorkersByEstate = async (estateId) => {
 
 // Update: Create worker in a SPECIFIC Estate
 exports.createWorker = async (data) => {
-    return await Worker.create(data);
+    const workerData = {
+            ...data,
+            wageHistory: [{ 
+                wage: data.dailyWage || 0, 
+                date: new Date() 
+            }]
+        };
+    return await Worker.create(workerData);
 };
+
+exports.updateWorker = async (id, data) => {
+        const worker = await Worker.findById(id);
+        if (!worker) throw new Error('Worker not found');
+
+        // Logic: If wage is changing, add to history
+        if (data.dailyWage !== undefined && Number(data.dailyWage) !== worker.dailyWage) {
+            worker.wageHistory.push({
+                wage: Number(data.dailyWage),
+                date: new Date()
+            });
+        }
+
+        // Update fields
+        Object.assign(worker, data);
+        return await worker.save();
+    };

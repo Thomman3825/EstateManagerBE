@@ -25,6 +25,16 @@ exports.createWorker = async (req, res) => {
     }
 };
 
+exports.updateWorker = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const worker = await workerService.updateWorker(id, req.body);
+        res.status(200).json(worker);
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
 // Pay Worker (No change needed in controller, service handles the estate link)
 exports.payWorker = async (req, res) => {
     try {

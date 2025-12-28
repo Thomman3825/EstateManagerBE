@@ -9,6 +9,8 @@ router.post('/pay', workerController.payWorker);
 // Route: /api/workers/:estateId  <-- CHANGED to fetch by Estate
 router.get('/:estateId', workerController.getWorkers);
 
+router.put('/:id', workerController.updateWorker);
+
 // Route: /api/workers
 router.post('/', workerController.createWorker);
 
